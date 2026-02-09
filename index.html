@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget App v1.1.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            flex: 1;
+        }
+
+        .app-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .version {
+            font-size: 12px;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .add-expense-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .add-expense-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .card-amount {
+            font-size: 42px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-block;
+        }
+
+        .card-amount:hover {
+            opacity: 0.7;
+        }
+
+        .editable-hint {
+            font-size: 11px;
+            color: #999;
+            font-style: italic;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .in-pocket {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .in-pocket .card-title,
+        .in-pocket .card-subtitle {
+            color: rgba(255,255,255,0.9);
+        }
+
+        .in-pocket .card-amount {
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .budget-categories {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-btn {
+            background: #f3f4f6;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .add-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .add-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .category-item:last-child {
+            border-bottom: none;
+        }
+
+        .category-emoji {
+            font-size: 28px;
+            margin-right: 15px;
+        }
+
+        .category-info {
+            flex: 1;
+        }
+
+        .category-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .category-spent {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .category-amount {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            margin-right: 10px;
+        }
+
+        .category-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: #f3f4f6;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .icon-btn.delete:hover {
+            background: #ef4444;
+        }
+
+        .category-bar {
+            width: 100%;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .category-progress {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .status-good { background: #10b981; }
+        .status-warning { background: #f59e0b; }
+        .status-over { background: #ef4444; }
+
+        .expenses-section {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .expenses-section.collapsed .expenses-content {
+            display: none;
+        }
+
+        .expenses-content {
+            margin-top: 20px;
+        }
+
+        .expense-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+
+        .expense-item:hover {
+            background: #f3f4f6;
+        }
+
+        .expense-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .expense-emoji {
+            font-size: 24px;
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            position: relative;
+        }
+
+        .has-note-indicator {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 18px;
+            height: 18px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .expense-details {
+            flex: 1;
+        }
+
+        .expense-description {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .expense-meta {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .expense-note-preview {
+            font-size: 12px;
+            color: #667eea;
+            font-style: italic;
+            margin-top: 4px;
+            cursor: pointer;
+        }
+
+        .expense-note-preview:hover {
+            text-decoration: underline;
+        }
+
+        .expense-amount {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ef4444;
+            margin-right: 10px;
+        }
+
+        .expense-actions {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .goals-section {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: center;
+            padding: 18px;
+            background: #f9fafb;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .goal-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .goal-actions {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .goal-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+
+        .goal-details {
+            flex: 1;
+        }
+
+        .goal-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .goal-progress-text {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .goal-progress-text:hover {
+            color: #667eea;
+            text-decoration: underline;
+        }
+
+        .goal-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .goal-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-select {
+            background: white;
+            cursor: pointer;
+        }
+
+        .emoji-picker {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .emoji-option {
+            font-size: 24px;
+            padding: 10px;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .emoji-option:hover {
+            background: #f9fafb;
+            border-color: #667eea;
+        }
+
+        .emoji-option.selected {
+            background: #667eea;
+            border-color: #667eea;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px 0;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .card-amount {
+                font-size: 32px;
+            }
+
+            .emoji-picker {
+                grid-template-columns: repeat(6, 1fr);
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .add-expense-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="app-title">💰 Budget Master</div>
+                <div class="version">v1.1.0 - Now with Expense Tracking!</div>
+            </div>
+            <button class="add-expense-btn" onclick="openExpenseModal()">+ Add Expense</button>
+        </div>
+
+        <!-- Dashboard Cards -->
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-title">Total Income</div>
+                <div class="card-amount" id="totalIncome" onclick="editIncome()">$0</div>
+                <span class="editable-hint">Click to edit</span>
+                <div class="card-subtitle">This month</div>
+            </div>
+
+            <div class="card in-pocket">
+                <div class="card-title">In Your Pocket</div>
+                <div class="card-amount" id="inPocket">$0</div>
+                <div class="card-subtitle">Available to spend after expenses</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="pocketProgress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Total Budgeted</div>
+                <div class="card-amount" id="totalBudgeted">$0</div>
+                <div class="card-subtitle">Assigned to categories</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Total Spent</div>
+                <div class="card-amount" id="totalSpent">$0</div>
+                <div class="card-subtitle">This month</div>
+            </div>
+        </div>
+
+        <!-- Recent Expenses -->
+        <div class="expenses-section" id="expensesSection">
+            <div class="section-header">
+                <div class="section-title">
+                    Recent Expenses
+                    <button class="toggle-btn" onclick="toggleExpenses()" id="toggleExpensesBtn" title="Hide/Show expenses">▼</button>
+                </div>
+            </div>
+            <div class="expenses-content" id="expensesContent">
+                <div id="expensesList">
+                    <!-- Expenses will be added here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Budget Categories -->
+        <div class="budget-categories">
+            <div class="section-header">
+                <div class="section-title">Budget Categories</div>
+                <button class="add-btn" onclick="openCategoryModal()">+ Add Category</button>
+            </div>
+            <div id="categoriesList">
+                <!-- Categories will be added here -->
+            </div>
+        </div>
+
+        <!-- Goals Section -->
+        <div class="goals-section">
+            <div class="section-header">
+                <div class="section-title">Savings Goals</div>
+                <button class="add-btn" onclick="openGoalModal()">+ Add Goal</button>
+            </div>
+            <div id="goalsList">
+                <!-- Goals will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Expense Modal -->
+    <div class="modal" id="expenseModal">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-title" id="expenseModalTitle">Add Expense</div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <input type="text" class="form-input" id="expenseDescription" placeholder="e.g., Grocery shopping at Whole Foods" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Amount</label>
+                <input type="number" class="form-input" id="expenseAmount" placeholder="0.00" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="expenseCategory" required>
+                    <option value="">Select a category...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Date</label>
+                <input type="date" class="form-input" id="expenseDate" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Note (optional)</label>
+                <textarea class="form-textarea" id="expenseNote" placeholder="Add any additional notes about this expense..."></textarea>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn btn-secondary" onclick="closeExpenseModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveExpense()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Income Modal -->
+    <div class="modal" id="incomeModal">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-title">Edit Monthly Income</div>
+            <div class="form-group">
+                <label class="form-label">Monthly Income</label>
+                <input type="number" class="form-input" id="incomeInput" placeholder="0.00" step="0.01">
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn btn-secondary" onclick="closeIncomeModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveIncome()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Category Modal -->
+    <div class="modal" id="categoryModal">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-title" id="categoryModalTitle">Add Budget Category</div>
+            <div class="form-group">
+                <label class="form-label">Choose an Emoji</label>
+                <div class="emoji-picker" id="emojiPicker">
+                    <div class="emoji-option" data-emoji="🏠">🏠</div>
+                    <div class="emoji-option" data-emoji="🍕">🍕</div>
+                    <div class="emoji-option" data-emoji="🚗">🚗</div>
+                    <div class="emoji-option" data-emoji="⚡">⚡</div>
+                    <div class="emoji-option" data-emoji="🎮">🎮</div>
+                    <div class="emoji-option" data-emoji="👕">👕</div>
+                    <div class="emoji-option" data-emoji="🏥">🏥</div>
+                    <div class="emoji-option" data-emoji="📱">📱</div>
+                    <div class="emoji-option" data-emoji="✈️">✈️</div>
+                    <div class="emoji-option" data-emoji="🎓">🎓</div>
+                    <div class="emoji-option" data-emoji="🛒">🛒</div>
+                    <div class="emoji-option" data-emoji="💳">💳</div>
+                    <div class="emoji-option" data-emoji="🎬">🎬</div>
+                    <div class="emoji-option" data-emoji="☕">☕</div>
+                    <div class="emoji-option" data-emoji="🍺">🍺</div>
+                    <div class="emoji-option" data-emoji="🎁">🎁</div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Category Name</label>
+                <input type="text" class="form-input" id="categoryName" placeholder="e.g., Groceries" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Monthly Budget</label>
+                <input type="number" class="form-input" id="categoryBudget" placeholder="0.00" step="0.01" required>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn btn-secondary" onclick="closeCategoryModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveCategoryForm()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Goal Modal -->
+    <div class="modal" id="goalModal">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-title" id="goalModalTitle">Add Savings Goal</div>
+            <div class="form-group">
+                <label class="form-label">Choose an Emoji</label>
+                <div class="emoji-picker" id="goalEmojiPicker">
+                    <div class="emoji-option" data-emoji="🏖️">🏖️</div>
+                    <div class="emoji-option" data-emoji="🏡">🏡</div>
+                    <div class="emoji-option" data-emoji="🚗">🚗</div>
+                    <div class="emoji-option" data-emoji="💍">💍</div>
+                    <div class="emoji-option" data-emoji="🎓">🎓</div>
+                    <div class="emoji-option" data-emoji="💼">💼</div>
+                    <div class="emoji-option" data-emoji="🎸">🎸</div>
+                    <div class="emoji-option" data-emoji="💻">💻</div>
+                    <div class="emoji-option" data-emoji="🎮">🎮</div>
+                    <div class="emoji-option" data-emoji="🏊">🏊</div>
+                    <div class="emoji-option" data-emoji="🎯">🎯</div>
+                    <div class="emoji-option" data-emoji="⚡">⚡</div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Goal Name</label>
+                <input type="text" class="form-input" id="goalName" placeholder="e.g., Summer Vacation" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Target Amount</label>
+                <input type="number" class="form-input" id="goalAmount" placeholder="0.00" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Current Savings</label>
+                <input type="number" class="form-input" id="goalCurrent" placeholder="0.00" step="0.01" value="0" required>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn btn-secondary" onclick="closeGoalModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveGoalForm()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize data
+        let budgetData = {
+            income: 0,
+            categories: [],
+            goals: [],
+            expenses: [],
+            expensesCollapsed: false
+        };
+
+        let editingCategoryId = null;
+        let editingGoalId = null;
+        let editingExpenseId = null;
+
+        // Load from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('budgetAppData');
+            if (saved) {
+                budgetData = JSON.parse(saved);
+                if (budgetData.expensesCollapsed === undefined) {
+                    budgetData.expensesCollapsed = false;
+                }
+                updateExpensesToggle();
+                updateDashboard();
+                renderCategories();
+                renderGoals();
+                renderExpenses();
+            } else {
+                addSampleData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('budgetAppData', JSON.stringify(budgetData));
+        }
+
+        function toggleExpenses() {
+            budgetData.expensesCollapsed = !budgetData.expensesCollapsed;
+            updateExpensesToggle();
+            saveData();
+        }
+
+        function updateExpensesToggle() {
+            const btn = document.getElementById('toggleExpensesBtn');
+            const content = document.getElementById('expensesContent');
+            
+            if (budgetData.expensesCollapsed) {
+                content.style.display = 'none';
+                btn.textContent = '▶';
+            } else {
+                content.style.display = 'block';
+                btn.textContent = '▼';
+            }
+        }
+
+        function addSampleData() {
+            budgetData.income = 5000;
+            budgetData.categories = [
+                { id: 1, emoji: '🏠', name: 'Rent', budget: 1500, spent: 0 },
+                { id: 2, emoji: '🍕', name: 'Groceries', budget: 400, spent: 0 },
+                { id: 3, emoji: '🚗', name: 'Transportation', budget: 200, spent: 0 },
+                { id: 4, emoji: '⚡', name: 'Utilities', budget: 150, spent: 0 },
+                { id: 5, emoji: '🎮', name: 'Entertainment', budget: 150, spent: 0 }
+            ];
+            budgetData.goals = [
+                { id: 1, emoji: '🏖️', name: 'Summer Vacation', target: 3000, current: 1250 },
+                { id: 2, emoji: '⚡', name: 'Emergency Fund', target: 10000, current: 4500 }
+            ];
+            budgetData.expenses = [
+                { id: 1, description: 'Rent payment', amount: 1500, categoryId: 1, date: new Date().toISOString().split('T')[0], note: '' },
+                { id: 2, description: 'Grocery shopping', amount: 87.45, categoryId: 2, date: new Date().toISOString().split('T')[0], note: 'Bought items for the week' },
+                { id: 3, description: 'Gas station', amount: 45.00, categoryId: 3, date: new Date().toISOString().split('T')[0], note: '' }
+            ];
+            budgetData.expensesCollapsed = false;
+            
+            recalculateSpending();
+            saveData();
+            updateDashboard();
+            renderCategories();
+            renderGoals();
+            renderExpenses();
+        }
+
+        function recalculateSpending() {
+            budgetData.categories.forEach(cat => {
+                cat.spent = budgetData.expenses
+                    .filter(exp => exp.categoryId === cat.id)
+                    .reduce((sum, exp) => sum + exp.amount, 0);
+            });
+        }
+
+        function updateDashboard() {
+            recalculateSpending();
+            
+            document.getElementById('totalIncome').textContent = '$' + budgetData.income.toLocaleString();
+            
+            const totalBudgeted = budgetData.categories.reduce((sum, cat) => sum + cat.budget, 0);
+            document.getElementById('totalBudgeted').textContent = '$' + totalBudgeted.toLocaleString();
+            
+            const totalSpent = budgetData.categories.reduce((sum, cat) => sum + cat.spent, 0);
+            document.getElementById('totalSpent').textContent = '$' + totalSpent.toLocaleString();
+            
+            // In Your Pocket = Income - Actual Spending (not budgeted amount)
+            const inPocket = budgetData.income - totalSpent;
+            document.getElementById('inPocket').textContent = '$' + inPocket.toLocaleString();
+            
+            const pocketPercentage = budgetData.income > 0 ? (inPocket / budgetData.income) * 100 : 0;
+            document.getElementById('pocketProgress').style.width = Math.max(0, pocketPercentage) + '%';
+        }
+
+        function editIncome() {
+            document.getElementById('incomeInput').value = budgetData.income;
+            document.getElementById('incomeModal').classList.add('active');
+        }
+
+        function closeIncomeModal() {
+            document.getElementById('incomeModal').classList.remove('active');
+        }
+
+        function saveIncome() {
+            budgetData.income = parseFloat(document.getElementById('incomeInput').value) || 0;
+            saveData();
+            updateDashboard();
+            closeIncomeModal();
+        }
+
+        document.getElementById('expenseModal').addEventListener('click', function(e) {
+            if (e.target === this) closeExpenseModal();
+        });
+        document.getElementById('incomeModal').addEventListener('click', function(e) {
+            if (e.target === this) closeIncomeModal();
+        });
+        document.getElementById('categoryModal').addEventListener('click', function(e) {
+            if (e.target === this) closeCategoryModal();
+        });
+        document.getElementById('goalModal').addEventListener('click', function(e) {
+            if (e.target === this) closeGoalModal();
+        });
+
+        function renderExpenses() {
+            const list = document.getElementById('expensesList');
+            if (budgetData.expenses.length === 0) {
+                list.innerHTML = '<div class="empty-state">No expenses yet. Click "+ Add Expense" to track your spending!</div>';
+                return;
+            }
+
+            const sortedExpenses = [...budgetData.expenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+            list.innerHTML = '';
+
+            sortedExpenses.forEach(expense => {
+                const category = budgetData.categories.find(c => c.id === expense.categoryId);
+                const emoji = category ? category.emoji : '💰';
+                const categoryName = category ? category.name : 'Uncategorized';
+                const date = new Date(expense.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                const hasNote = expense.note && expense.note.trim().length > 0;
+
+                const expenseDiv = document.createElement('div');
+                expenseDiv.className = 'expense-item';
+                
+                const emojiDiv = document.createElement('div');
+                emojiDiv.className = 'expense-emoji';
+                emojiDiv.textContent = emoji;
+                
+                if (hasNote) {
+                    const indicator = document.createElement('div');
+                    indicator.className = 'has-note-indicator';
+                    indicator.textContent = '📝';
+                    indicator.title = 'Has note';
+                    emojiDiv.appendChild(indicator);
+                }
+
+                const detailsDiv = document.createElement('div');
+                detailsDiv.className = 'expense-details';
+                
+                const descDiv = document.createElement('div');
+                descDiv.className = 'expense-description';
+                descDiv.textContent = expense.description;
+                
+                const metaDiv = document.createElement('div');
+                metaDiv.className = 'expense-meta';
+                metaDiv.textContent = `${categoryName} • ${date}`;
+                
+                detailsDiv.appendChild(descDiv);
+                detailsDiv.appendChild(metaDiv);
+                
+                if (hasNote) {
+                    const notePreview = document.createElement('div');
+                    notePreview.className = 'expense-note-preview';
+                    const shortNote = expense.note.length > 50 ? expense.note.substring(0, 50) + '...' : expense.note;
+                    notePreview.textContent = `📝 ${shortNote}`;
+                    notePreview.title = expense.note;
+                    notePreview.onclick = (e) => {
+                        e.stopPropagation();
+                        editExpense(expense.id);
+                    };
+                    detailsDiv.appendChild(notePreview);
+                }
+
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'expense-actions';
+                
+                const amountDiv = document.createElement('div');
+                amountDiv.className = 'expense-amount';
+                amountDiv.textContent = `-$${expense.amount.toFixed(2)}`;
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'icon-btn';
+                editBtn.title = 'Edit expense';
+                editBtn.textContent = '✏️';
+                editBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    editExpense(expense.id);
+                };
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'icon-btn delete';
+                deleteBtn.title = 'Delete expense';
+                deleteBtn.textContent = '🗑️';
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    deleteExpense(expense.id);
+                };
+
+                actionsDiv.appendChild(amountDiv);
+                actionsDiv.appendChild(editBtn);
+                actionsDiv.appendChild(deleteBtn);
+
+                expenseDiv.appendChild(emojiDiv);
+                expenseDiv.appendChild(detailsDiv);
+                expenseDiv.appendChild(actionsDiv);
+
+                list.appendChild(expenseDiv);
+            });
+        }
+
+        function openExpenseModal() {
+            if (budgetData.categories.length === 0) {
+                alert('Please add at least one budget category first!');
+                return;
+            }
+            
+            editingExpenseId = null;
+            document.getElementById('expenseModalTitle').textContent = 'Add Expense';
+            
+            const select = document.getElementById('expenseCategory');
+            select.innerHTML = '<option value="">Select a category...</option>' + 
+                budgetData.categories.map(cat => 
+                    `<option value="${cat.id}">${cat.emoji} ${cat.name}</option>`
+                ).join('');
+            
+            document.getElementById('expenseDate').valueAsDate = new Date();
+            document.getElementById('expenseDescription').value = '';
+            document.getElementById('expenseAmount').value = '';
+            document.getElementById('expenseNote').value = '';
+            document.getElementById('expenseModal').classList.add('active');
+        }
+
+        function editExpense(expenseId) {
+            editingExpenseId = expenseId;
+            const expense = budgetData.expenses.find(e => e.id === expenseId);
+            
+            if (expense) {
+                document.getElementById('expenseModalTitle').textContent = 'Edit Expense';
+                document.getElementById('expenseDescription').value = expense.description;
+                document.getElementById('expenseAmount').value = expense.amount;
+                document.getElementById('expenseDate').value = expense.date;
+                document.getElementById('expenseNote').value = expense.note || '';
+                
+                const select = document.getElementById('expenseCategory');
+                select.innerHTML = '<option value="">Select a category...</option>' + 
+                    budgetData.categories.map(cat => 
+                        `<option value="${cat.id}">${cat.emoji} ${cat.name}</option>`
+                    ).join('');
+                select.value = expense.categoryId;
+                
+                document.getElementById('expenseModal').classList.add('active');
+            }
+        }
+
+        function closeExpenseModal() {
+            document.getElementById('expenseModal').classList.remove('active');
+            editingExpenseId = null;
+        }
+
+        function saveExpense() {
+            const description = document.getElementById('expenseDescription').value.trim();
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            const categoryId = parseInt(document.getElementById('expenseCategory').value);
+            const date = document.getElementById('expenseDate').value;
+            const note = document.getElementById('expenseNote').value.trim();
+
+            if (!description) {
+                alert('Please enter a description');
+                return;
+            }
+
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            if (!categoryId) {
+                alert('Please select a category');
+                return;
+            }
+
+            if (!date) {
+                alert('Please select a date');
+                return;
+            }
+
+            if (editingExpenseId) {
+                const expense = budgetData.expenses.find(e => e.id === editingExpenseId);
+                if (expense) {
+                    expense.description = description;
+                    expense.amount = amount;
+                    expense.categoryId = categoryId;
+                    expense.date = date;
+                    expense.note = note;
+                }
+            } else {
+                budgetData.expenses.push({
+                    id: Date.now(),
+                    description: description,
+                    amount: amount,
+                    categoryId: categoryId,
+                    date: date,
+                    note: note
+                });
+            }
+
+            saveData();
+            updateDashboard();
+            renderCategories();
+            renderExpenses();
+            closeExpenseModal();
+        }
+
+        function deleteExpense(expenseId) {
+            if (confirm('Are you sure you want to delete this expense?')) {
+                budgetData.expenses = budgetData.expenses.filter(e => e.id !== expenseId);
+                saveData();
+                updateDashboard();
+                renderCategories();
+                renderExpenses();
+            }
+        }
+
+        function renderCategories() {
+            const list = document.getElementById('categoriesList');
+            if (budgetData.categories.length === 0) {
+                list.innerHTML = '<div class="empty-state">No categories yet. Click "+ Add Category" to get started!</div>';
+                return;
+            }
+
+            list.innerHTML = '';
+
+            budgetData.categories.forEach(cat => {
+                const percentage = cat.budget > 0 ? (cat.spent / cat.budget) * 100 : 0;
+                let statusClass = 'status-good';
+                if (percentage >= 100) statusClass = 'status-over';
+                else if (percentage >= 80) statusClass = 'status-warning';
+
+                const catDiv = document.createElement('div');
+                catDiv.className = 'category-item';
+                catDiv.innerHTML = `
+                    <div class="category-emoji">${cat.emoji}</div>
+                    <div class="category-info">
+                        <div class="category-name">${cat.name}</div>
+                        <div class="category-spent">
+                            $${cat.spent.toFixed(2)} of $${cat.budget.toLocaleString()}
+                        </div>
+                        <div class="category-bar">
+                            <div class="category-progress ${statusClass}" style="width: ${Math.min(percentage, 100)}%"></div>
+                        </div>
+                    </div>
+                    <div class="category-actions">
+                        <div class="category-amount">$${(cat.budget - cat.spent).toFixed(2)}</div>
+                    </div>
+                `;
+
+                const actionsDiv = catDiv.querySelector('.category-actions');
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'icon-btn';
+                editBtn.title = 'Edit category';
+                editBtn.textContent = '✏️';
+                editBtn.onclick = () => editCategory(cat.id);
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'icon-btn delete';
+                deleteBtn.title = 'Delete category';
+                deleteBtn.textContent = '🗑️';
+                deleteBtn.onclick = () => deleteCategory(cat.id);
+
+                actionsDiv.appendChild(editBtn);
+                actionsDiv.appendChild(deleteBtn);
+
+                list.appendChild(catDiv);
+            });
+        }
+
+        function renderGoals() {
+            const list = document.getElementById('goalsList');
+            if (budgetData.goals.length === 0) {
+                list.innerHTML = '<div class="empty-state">No goals yet. Click "+ Add Goal" to start saving!</div>';
+                return;
+            }
+
+            list.innerHTML = '';
+
+            budgetData.goals.forEach(goal => {
+                const percentage = (goal.current / goal.target) * 100;
+                
+                const goalDiv = document.createElement('div');
+                goalDiv.className = 'goal-item';
+                goalDiv.innerHTML = `
+                    <div class="goal-icon">${goal.emoji}</div>
+                    <div class="goal-details">
+                        <div class="goal-name">${goal.name}</div>
+                        <div class="goal-progress-text">
+                            $${goal.current.toLocaleString()} of $${goal.target.toLocaleString()} (${Math.round(percentage)}%) - Click to edit
+                        </div>
+                        <div class="goal-bar">
+                            <div class="goal-progress-fill" style="width: ${Math.min(percentage, 100)}%"></div>
+                        </div>
+                    </div>
+                `;
+
+                const progressText = goalDiv.querySelector('.goal-progress-text');
+                progressText.onclick = () => editGoal(goal.id);
+
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'goal-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'icon-btn';
+                editBtn.title = 'Edit goal';
+                editBtn.textContent = '✏️';
+                editBtn.onclick = () => editGoal(goal.id);
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'icon-btn delete';
+                deleteBtn.title = 'Delete goal';
+                deleteBtn.textContent = '🗑️';
+                deleteBtn.onclick = () => deleteGoal(goal.id);
+
+                actionsDiv.appendChild(editBtn);
+                actionsDiv.appendChild(deleteBtn);
+
+                goalDiv.appendChild(actionsDiv);
+                list.appendChild(goalDiv);
+            });
+        }
+
+        let selectedEmoji = '🏠';
+        let selectedGoalEmoji = '🏖️';
+
+        document.getElementById('emojiPicker').addEventListener('click', (e) => {
+            if (e.target.classList.contains('emoji-option')) {
+                document.querySelectorAll('#emojiPicker .emoji-option').forEach(opt => opt.classList.remove('selected'));
+                e.target.classList.add('selected');
+                selectedEmoji = e.target.dataset.emoji;
+            }
+        });
+
+        document.getElementById('goalEmojiPicker').addEventListener('click', (e) => {
+            if (e.target.classList.contains('emoji-option')) {
+                document.querySelectorAll('#goalEmojiPicker .emoji-option').forEach(opt => opt.classList.remove('selected'));
+                e.target.classList.add('selected');
+                selectedGoalEmoji = e.target.dataset.emoji;
+            }
+        });
+
+        function openCategoryModal() {
+            editingCategoryId = null;
+            document.getElementById('categoryModalTitle').textContent = 'Add Budget Category';
+            document.getElementById('categoryName').value = '';
+            document.getElementById('categoryBudget').value = '';
+            selectedEmoji = '🏠';
+            document.querySelectorAll('#emojiPicker .emoji-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelector('#emojiPicker .emoji-option').classList.add('selected');
+            document.getElementById('categoryModal').classList.add('active');
+        }
+
+        function editCategory(categoryId) {
+            editingCategoryId = categoryId;
+            const cat = budgetData.categories.find(c => c.id === categoryId);
+            if (cat) {
+                document.getElementById('categoryModalTitle').textContent = 'Edit Budget Category';
+                document.getElementById('categoryName').value = cat.name;
+                document.getElementById('categoryBudget').value = cat.budget;
+                selectedEmoji = cat.emoji;
+                
+                document.querySelectorAll('#emojiPicker .emoji-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                    if (opt.dataset.emoji === cat.emoji) {
+                        opt.classList.add('selected');
+                    }
+                });
+                
+                document.getElementById('categoryModal').classList.add('active');
+            }
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').classList.remove('active');
+            editingCategoryId = null;
+        }
+
+        function deleteCategory(categoryId) {
+            const hasExpenses = budgetData.expenses.some(e => e.categoryId === categoryId);
+            if (hasExpenses && !confirm('This category has expenses. Deleting it will remove those expenses. Continue?')) {
+                return;
+            }
+            
+            if (confirm('Are you sure you want to delete this category?')) {
+                budgetData.categories = budgetData.categories.filter(c => c.id !== categoryId);
+                budgetData.expenses = budgetData.expenses.filter(e => e.categoryId !== categoryId);
+                saveData();
+                updateDashboard();
+                renderCategories();
+                renderExpenses();
+            }
+        }
+
+        function saveCategoryForm() {
+            const name = document.getElementById('categoryName').value.trim();
+            const budgetValue = document.getElementById('categoryBudget').value;
+            
+            if (!name) {
+                alert('Please enter a category name');
+                return;
+            }
+            
+            if (!budgetValue || parseFloat(budgetValue) < 0) {
+                alert('Please enter a valid budget amount');
+                return;
+            }
+            
+            const budget = parseFloat(budgetValue);
+            
+            if (editingCategoryId) {
+                const cat = budgetData.categories.find(c => c.id === editingCategoryId);
+                if (cat) {
+                    cat.emoji = selectedEmoji;
+                    cat.name = name;
+                    cat.budget = budget;
+                }
+            } else {
+                budgetData.categories.push({
+                    id: Date.now(),
+                    emoji: selectedEmoji,
+                    name: name,
+                    budget: budget,
+                    spent: 0
+                });
+            }
+            
+            saveData();
+            updateDashboard();
+            renderCategories();
+            closeCategoryModal();
+        }
+
+        function openGoalModal() {
+            editingGoalId = null;
+            document.getElementById('goalModalTitle').textContent = 'Add Savings Goal';
+            document.getElementById('goalName').value = '';
+            document.getElementById('goalAmount').value = '';
+            document.getElementById('goalCurrent').value = '0';
+            selectedGoalEmoji = '🏖️';
+            document.querySelectorAll('#goalEmojiPicker .emoji-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelector('#goalEmojiPicker .emoji-option').classList.add('selected');
+            document.getElementById('goalModal').classList.add('active');
+        }
+
+        function editGoal(goalId) {
+            editingGoalId = goalId;
+            const goal = budgetData.goals.find(g => g.id === goalId);
+            if (goal) {
+                document.getElementById('goalModalTitle').textContent = 'Edit Savings Goal';
+                document.getElementById('goalName').value = goal.name;
+                document.getElementById('goalAmount').value = goal.target;
+                document.getElementById('goalCurrent').value = goal.current;
+                selectedGoalEmoji = goal.emoji;
+                
+                document.querySelectorAll('#goalEmojiPicker .emoji-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                    if (opt.dataset.emoji === goal.emoji) {
+                        opt.classList.add('selected');
+                    }
+                });
+                
+                document.getElementById('goalModal').classList.add('active');
+            }
+        }
+
+        function closeGoalModal() {
+            document.getElementById('goalModal').classList.remove('active');
+            editingGoalId = null;
+        }
+
+        function deleteGoal(goalId) {
+            if (confirm('Are you sure you want to delete this goal?')) {
+                budgetData.goals = budgetData.goals.filter(g => g.id !== goalId);
+                saveData();
+                renderGoals();
+            }
+        }
+
+        function saveGoalForm() {
+            const name = document.getElementById('goalName').value.trim();
+            const targetValue = document.getElementById('goalAmount').value;
+            const currentValue = document.getElementById('goalCurrent').value;
+            
+            if (!name) {
+                alert('Please enter a goal name');
+                return;
+            }
+            
+            if (!targetValue || parseFloat(targetValue) <= 0) {
+                alert('Please enter a valid target amount');
+                return;
+            }
+            
+            const target = parseFloat(targetValue);
+            const current = parseFloat(currentValue) || 0;
+            
+            if (editingGoalId) {
+                const goal = budgetData.goals.find(g => g.id === editingGoalId);
+                if (goal) {
+                    goal.emoji = selectedGoalEmoji;
+                    goal.name = name;
+                    goal.target = target;
+                    goal.current = current;
+                }
+            } else {
+                budgetData.goals.push({
+                    id: Date.now(),
+                    emoji: selectedGoalEmoji,
+                    name: name,
+                    target: target,
+                    current: current
+                });
+            }
+            
+            saveData();
+            renderGoals();
+            closeGoalModal();
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
